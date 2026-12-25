@@ -4,7 +4,9 @@ A camera-guided maze solver where the path is planned in Python, validated on a 
 
 **Author:** Vamshikrishna Gadde, MS Robotics and Autonomous Systems, Arizona State University
 
-![MyCobot Pro 600 solving the 4x4 maze](assets/maze_demo.gif)
+<p align="center">
+  <img src="assets/maze_demo.gif" alt="MyCobot Pro 600 solving the 4x4 maze" width="720">
+</p>
 
 The real arm tracing the solved path through the 4x4 maze. [Full quality video](https://drive.google.com/file/d/10m6RMmjIrO7faEvjz9DcI2wtDvdJB6n2/view?usp=drive_link)
 
