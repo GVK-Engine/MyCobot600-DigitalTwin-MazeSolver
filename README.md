@@ -1,67 +1,103 @@
-# MyCobot600-DigitalTwin-MazeSolver
-Digital Twin + AI Vision-Based Maze Solver using MyCobot Pro 600 | MATLAB + Python | 
-# 🤖 Smart & Accurate Path Planning with MyCobot Pro 600
+# MyCobot Pro 600 Digital Twin Maze Solver
 
-**Contributor:** Vamshikrishna Gadde 
+A camera-guided maze solver where the path is planned in Python, validated on a MATLAB Simscape digital twin first, and only then executed on a real Elephant Robotics MyCobot Pro 600.
 
+**Author:** Vamshikrishna Gadde, MS Robotics and Autonomous Systems, Arizona State University
 
----
+![MyCobot Pro 600 solving the 4x4 maze](assets/maze_demo.gif)
 
-## 🚗 Project Overview
-This project demonstrates how **digital twin simulation, computer vision, and robotic control** can be integrated for precise motion planning and execution.  
-We connected **Elephant Robotics' MyCobot Pro 600** to its **MATLAB Simscape digital twin**, solving a **4×4 maze** autonomously.
+The real arm tracing the solved path through the 4x4 maze. [Full quality video](https://drive.google.com/file/d/10m6RMmjIrO7faEvjz9DcI2wtDvdJB6n2/view?usp=drive_link)
 
 ---
 
-## 🧠 Key Components
-- **Computer Vision (Python, OpenCV):**  
-  Captures maze via AI-Kit camera → Detects walls, start & end blobs → Solves path using Dijkstra algorithm.
-- **Kinematic Modeling (MATLAB):**  
-  Defined the robot via `rigidBodyTree`, verified with forward kinematics, and validated with the digital twin.
-- **Inverse Kinematics & Trajectory Planning:**  
-  Converted pixel path → workspace waypoints → joint angles → verified trajectory.
-- **Real-Time Control:**  
-  Streamed joint angles to robot over TCP sockets for smooth, collision-free motion.
+## What This Project Does
+
+A single overhead image of the maze goes in. A set of joint angles for the real robot comes out. Between those two points the path is solved, converted to robot motion, and checked against a digital twin so the physical arm never runs an unverified trajectory.
 
 ---
 
-## 🧩 Workflow Diagram
-1. Maze Capture → 2. Maze Solution → 3. IK Path Generation → 4. Digital-Twin Validation → 5. Real-Robot Execution  
+## Pipeline
+
+| Stage | What happens | Tools |
+|-------|--------------|-------|
+| 1. Maze capture | AI Kit camera grabs the maze; walls plus start and end blobs are detected | Python, OpenCV, NumPy |
+| 2. Maze solution | Maze is converted to a grid and solved with Dijkstra's algorithm | Python |
+| 3. IK path generation | Pixel path is mapped to workspace waypoints, then to joint angles with inverse kinematics | MATLAB Robotics Toolbox |
+| 4. Digital twin validation | Joint trajectory is replayed on the Simscape model and checked | MATLAB, Simscape Multibody |
+| 5. Real robot execution | Verified joint angles are streamed to the arm over TCP sockets | Python, TCP |
 
 ---
 
-## 🧰 Tools & Technologies
+## The Maze
+
+![4x4 maze map used for the experiment](assets/maze_map.jpg)
+
+The 4x4 maze the robot solves. Start and end points are detected automatically from the camera image.
+
+---
+
+## Execution Snapshots
+
+| Start | Mid run | End |
+|:---:|:---:|:---:|
+| ![Arm at home position above the maze](assets/run_start.jpg) | ![Arm following the path through the maze](assets/run_mid.jpg) | ![Arm reaching the end point of the maze](assets/run_end.jpg) |
+
+Left to right: home position, mid run along the solved path, arrival at the end point.
+
+---
+
+## Kinematic Model and Digital Twin
+
+The robot is described by a URDF and loaded in MATLAB as a `rigidBodyTree`. The model is verified with forward kinematics before any inverse kinematics is run, then used inside the Simscape digital twin to validate the full trajectory.
+
+- Robot description: [`urdf/myCobot28.urdf`](urdf/myCobot28.urdf)
+- Model type: `rigidBodyTree` (MATLAB Robotics Toolbox) and Simscape Multibody
+- Validation loop: planned end effector path compared against the twin before deployment
+
+---
+
+## Results
+
+- The 4x4 maze was solved and the arm executed the path precisely.
+- Predicted and actual end effector paths deviated by less than 5%.
+- The digital twin checked the trajectory before it reached the hardware, which is the main value of the validation loop.
+
+---
+
+## Tech Stack
+
 | Category | Tools |
-|-----------|--------|
+|----------|-------|
 | Programming | Python (OpenCV, NumPy), MATLAB |
 | Simulation | Simscape Multibody, Robotics Toolbox |
-| Hardware | MyCobot Pro 600, AI Kit Camera |
-| Control | TCP Socket, URDF-based kinematic model |
+| Hardware | MyCobot Pro 600, AI Kit camera |
+| Control | TCP sockets, URDF based kinematic model |
 
 ---
 
-## 📊 Results
-- Successfully solved 4×4 maze and executed precise arm motion.
-- Verified predicted vs. actual end-effector paths (<5% deviation).
-- Demonstrated strong digital-twin validation loop before deployment.
+## Repository Layout
 
-![Digital Twin Result](https://drive.google.com/file/d/13qweHgKjmCc7hHcJxI5vvIyDoZjNNVRQ/view?usp=drive_link)
+```
+assets/
+    maze_demo.gif
+    run_start.jpg
+    run_mid.jpg
+    run_end.jpg
+urdf/
+    myCobot28.urdf
+README.md
+```
 
 ---
 
-## 🎥 Project Demo
-[▶️ Watch Project Video](https://drive.google.com/drive/folders/1pzRG9dZ7iL80BF3FCh8-2rIh7DU6K-nc?usp=sharing)
+## References
 
----
-
-## 📚 References
-- [MyCobot Pro 600 Documentation](https://docs.elephantrobotics.com/docs/gitbook-en/2-serialproduct/2.3-mycobot_Pro_600/)
+- [MyCobot Pro 600 documentation](https://docs.elephantrobotics.com/docs/gitbook-en/2-serialproduct/2.3-mycobot_Pro_600/)
 - [MATLAB Robotics Toolbox](https://www.mathworks.com/help/robotics/)
-- [OpenCV Dijkstra Maze Solver (Python)](https://docs.opencv.org/)
+- [OpenCV documentation](https://docs.opencv.org/)
 
 ---
 
-## ⚙️ Keywords
-**Digital Twin • Motion Planning • Inverse Kinematics • Python-MATLAB Integration • Autonomous Systems • Real-Time Control • Path Optimization • Robotics System Design • Manufacturing Automation • Simulation Validation**
+## Keywords
 
----
+Digital Twin, Motion Planning, Inverse Kinematics, Python and MATLAB Integration, Autonomous Systems, Real Time Control, Path Optimization, Robotics System Design, Simulation Validation
